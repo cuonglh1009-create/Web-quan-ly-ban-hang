@@ -46,30 +46,4 @@
     const value=Api.docTien(input.value);
     if(Number.isSafeInteger(value))input.value=new Intl.NumberFormat("vi-VN").format(value);
   });
-  const dialog=document.querySelector("#workspace-shortcuts");if(!dialog)return;
-  const search=dialog.querySelector("input"),results=dialog.querySelector("[data-jump-results]");
-  const normalize=value=>value.toLowerCase().replaceAll("đ","d").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
-  function render(){
-    results.replaceChildren();
-    for(const source of document.querySelectorAll(".sidebar nav a")){
-      if(!normalize(source.textContent).includes(normalize(search.value)))continue;
-      const link=document.createElement("a");link.href=source.href;link.textContent=source.textContent;results.append(link);
-    }
-    dialog.querySelector("[data-jump-empty]").hidden=Boolean(results.children.length);
-  }
-  function open(){search.value="";render();if(!dialog.open)dialog.showModal();search.focus();}
-  document.querySelector("[data-open-shortcuts]")?.addEventListener("click",open);
-  dialog.querySelector("[data-close-shortcuts]").addEventListener("click",()=>dialog.close());
-  search.addEventListener("input",render);search.addEventListener("keydown",event=>{
-    if(event.key==="Enter" && results.firstElementChild){event.preventDefault();results.firstElementChild.click();}
-    if(event.key==="ArrowDown" && results.firstElementChild){event.preventDefault();results.firstElementChild.focus();}
-  });
-  dialog.addEventListener("click",event=>{
-    if(event.target!==dialog)return;
-    const box=dialog.getBoundingClientRect();
-    if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)dialog.close();
-  });
-  document.addEventListener("keydown",event=>{
-    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"&&!shell?.classList.contains("menu-open")){event.preventDefault();open();}
-  });
 })();
