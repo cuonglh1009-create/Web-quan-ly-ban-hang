@@ -6,10 +6,10 @@ from pathlib import Path
 from datetime import date, timedelta
 from unittest.mock import patch
 from kho_ban_hang.app import create_app
-from kho_ban_hang.config.cau_hinh import CauHinh
+from kho_ban_hang.chung.cau_hinh import CauHinh
 from kho_ban_hang.container import Container
-from kho_ban_hang.repositories.giao_dich import ket_noi
-from kho_ban_hang.services.ban_hang.xac_thuc_service import BoDemThuDangNhap
+from kho_ban_hang.chung.csdl import ket_noi
+from kho_ban_hang.chung.xac_thuc import BoDemThuDangNhap
 
 
 class PhamViBanHangTest(unittest.TestCase):
@@ -59,7 +59,7 @@ class PhamViBanHangTest(unittest.TestCase):
 
     def test_adapter_ban_hang_khong_doc_bang_kho(self):
         from kho_ban_hang.kho_gia import KhoGia,SanPhamGia,tao_san_pham_gia
-        from kho_ban_hang.services.ban_hang.ban_hang_service import BanHangService
+        from kho_ban_hang.module_ban_hang.service import BanHangService
         class KhongDocSql:
             def execute(self,*args,**kwargs):
                 raise AssertionError("Service không được đọc SQL của Kho")
@@ -91,9 +91,9 @@ class PhamViBanHangTest(unittest.TestCase):
             self.assertNotIn("SP02",stock.call_args.args[0])
 
     def test_domain_phieu_khong_nhan_hai_dong_cung_ma_lo(self):
-        from kho_ban_hang.domain.phieu_nhap import PhieuNhapKho,ChiTietPhieuNhap
-        from kho_ban_hang.domain.lo_hang import LoHang
-        from kho_ban_hang.domain.errors_kho import TrungMaLoError
+        from kho_ban_hang.module_kho.domain import PhieuNhapKho,ChiTietPhieuNhap
+        from kho_ban_hang.module_kho.domain import LoHang
+        from kho_ban_hang.chung.loi_va_enum import TrungMaLoError
         c=Container(self.cfg,BoDemThuDangNhap(5,900));self.addCleanup(c.dong)
         sp=c.tra_cuu_san_pham.tim_theo_ma("SP02")
         dong=ChiTietPhieuNhap(sp,2,100,LoHang("DUP",sp,date.today(),None,None,2,100))
@@ -144,8 +144,8 @@ class PhamViBanHangTest(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM giu_hang").fetchone()[0],0)
 
     def test_diem_chi_doi_qua_hanh_vi_va_khong_nhan_float(self):
-        from kho_ban_hang.domain.khach_hang import KhachThuong
-        from kho_ban_hang.domain.errors_ban_hang import LoiDuLieu
+        from kho_ban_hang.module_ban_hang.domain import KhachThuong
+        from kho_ban_hang.chung.loi_va_enum import LoiDuLieu
         kh=KhachThuong("K","Khách","0900","",10)
         with self.assertRaises(AttributeError):kh.diem_tich_luy=-1
         for value in [-1,1.5,True]:
@@ -157,8 +157,8 @@ class PhamViBanHangTest(unittest.TestCase):
 
     def test_tong_hoa_don_bat_bien_va_khop_phep_tinh(self):
         from dataclasses import FrozenInstanceError
-        from kho_ban_hang.domain.hoa_don import HoaDon
-        from kho_ban_hang.domain.errors_ban_hang import LoiDuLieu
+        from kho_ban_hang.module_ban_hang.domain import HoaDon
+        from kho_ban_hang.chung.loi_va_enum import LoiDuLieu
         hd=HoaDon("H",None,None,date.today(),100,20,80)
         with self.assertRaises(FrozenInstanceError):hd.tong_thanh_toan=0
         for amounts in [(100,20,81),(100,101,0),(100.5,0,100.5),(100,-1,101)]:

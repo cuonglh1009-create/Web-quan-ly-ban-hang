@@ -144,7 +144,7 @@ Api.khoiTao({ batBuoc: "NV_BAN_HANG" }).then(async (phien) => {
     for (const kh of danhSach) {
       const opt = document.createElement("option");
       opt.value = kh.ma_kh;
-      const vipText = kh.hang === "VIP" ? " ⭐ [VIP - Giảm 10%]" : "";
+      const vipText = kh.hang === "VIP" ? " [VIP - Giảm 10%]" : "";
       opt.textContent = `${kh.ma_kh} - ${kh.ho_ten} (${kh.so_dien_thoai || "Không có SĐT"})${vipText}`;
       chonKhachCuSelect.append(opt);
     }
@@ -198,7 +198,7 @@ Api.khoiTao({ batBuoc: "NV_BAN_HANG" }).then(async (phien) => {
             <span style="color: var(--muted); margin-left: .4rem; font-size: .85rem;">SĐT: ${Api.html(k.so_dien_thoai || "Chưa có")}</span>
           </div>
           <div>
-            <span class="badge ${laVip ? "success" : ""}" style="font-size: .8rem;">${laVip ? "VIP ⭐ (Giảm 10%)" : "THƯỜNG"}</span>
+            <span class="badge ${laVip ? "success" : ""}" style="font-size: .8rem;">${laVip ? "VIP (Giảm 10%)" : "THƯỜNG"}</span>
           </div>
         `;
 
@@ -212,7 +212,7 @@ Api.khoiTao({ batBuoc: "NV_BAN_HANG" }).then(async (phien) => {
     }
 
     if (dongTaoNhanhTuGoiY) {
-      dongTaoNhanhTuGoiY.textContent = `➕ Thêm khách hàng mới với "${nhapTimKhachInput.value.trim()}"`;
+      dongTaoNhanhTuGoiY.textContent = `+ Thêm khách hàng mới với "${nhapTimKhachInput.value.trim()}"`;
       dongTaoNhanhTuGoiY.hidden = false;
     }
     hopGoiYKhach.hidden = false;
@@ -232,10 +232,10 @@ Api.khoiTao({ batBuoc: "NV_BAN_HANG" }).then(async (phien) => {
     maKhHienThi.textContent = kh.ma_kh;
     sdtKhHienThi.textContent = kh.so_dien_thoai || "(Chưa có)";
     const laVip = kh.hang === "VIP";
-    hangKhHienThi.textContent = laVip ? "VIP ⭐ (Giảm 10%)" : "THƯỜNG";
+    hangKhHienThi.textContent = laVip ? "VIP (Giảm 10%)" : "THƯỜNG";
     hangKhHienThi.className = "badge " + (laVip ? "success" : "");
     if (khChietKhauBadge) {
-      khChietKhauBadge.textContent = laVip ? "⭐ VIP Giảm 10%" : "";
+      khChietKhauBadge.textContent = laVip ? "VIP Giảm 10%" : "";
     }
     thongTinKhEl.hidden = false;
     dongThemKhachNhanh();
@@ -324,7 +324,7 @@ Api.khoiTao({ batBuoc: "NV_BAN_HANG" }).then(async (phien) => {
       noiDungTrungKhach.innerHTML = `
         <strong>${Api.html(khachTrungPhatHien.ho_ten)}</strong> (Mã KH: <strong>${Api.html(khachTrungPhatHien.ma_kh)}</strong>)
         - SĐT: <strong>${Api.html(khachTrungPhatHien.so_dien_thoai || "(Chưa có)")}</strong>
-        - Hạng: <span class="badge ${laVip ? "success" : ""}">${laVip ? "VIP ⭐ (Giảm 10%)" : "THƯỜNG"}</span>
+        - Hạng: <span class="badge ${laVip ? "success" : ""}">${laVip ? "VIP (Giảm 10%)" : "THƯỜNG"}</span>
       `;
     } else {
       canhBaoTrungKhach.hidden = true;

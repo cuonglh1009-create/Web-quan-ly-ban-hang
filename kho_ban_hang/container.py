@@ -2,24 +2,24 @@
 import sqlite3
 from functools import cached_property
 
-from kho_ban_hang.controllers.ban_hang_controller import BanHangController
-from kho_ban_hang.controllers.kho_controller import KhoController
-from kho_ban_hang.controllers.xac_thuc_controller import XacThucController
-from kho_ban_hang.domain.enums_chung import PhuongThucThanhToan
-from kho_ban_hang.repositories.ban_hang.don_hang_repository import DonHangRepository
-from kho_ban_hang.repositories.ban_hang.hoa_don_repository import HoaDonRepository
-from kho_ban_hang.repositories.ban_hang.khach_hang_repository import KhachHangRepository
-from kho_ban_hang.repositories.ban_hang.khuyen_mai_repository import KhuyenMaiRepository
-from kho_ban_hang.repositories.ban_hang.nhan_vien_repository import NhanVienRepository
-from kho_ban_hang.repositories.ban_hang.phien_lam_viec_repository import PhienLamViecRepository
-from kho_ban_hang.repositories.ban_hang.thanh_toan_repository import ThanhToanRepository
-from kho_ban_hang.repositories.giao_dich import ket_noi
-from kho_ban_hang.services.ban_hang.ban_hang_service import BanHangService
-from kho_ban_hang.services.ban_hang.thanh_toan_service import ThanhToanService
-from kho_ban_hang.services.ban_hang.thanh_toan_strategy import (ThanhToanChuyenKhoanStrategy,
+from kho_ban_hang.module_ban_hang.routes import BanHangController
+from kho_ban_hang.module_kho.routes import KhoController
+from kho_ban_hang.chung.xac_thuc import XacThucController
+from kho_ban_hang.chung.loi_va_enum import PhuongThucThanhToan
+from kho_ban_hang.module_ban_hang.repository import DonHangRepository
+from kho_ban_hang.module_ban_hang.repository import HoaDonRepository
+from kho_ban_hang.module_ban_hang.repository import KhachHangRepository
+from kho_ban_hang.module_ban_hang.repository import KhuyenMaiRepository
+from kho_ban_hang.chung.xac_thuc import NhanVienRepository
+from kho_ban_hang.chung.xac_thuc import PhienLamViecRepository
+from kho_ban_hang.module_ban_hang.repository import ThanhToanRepository
+from kho_ban_hang.chung.csdl import ket_noi
+from kho_ban_hang.module_ban_hang.service import BanHangService
+from kho_ban_hang.module_ban_hang.service import ThanhToanService
+from kho_ban_hang.module_ban_hang.service import (ThanhToanChuyenKhoanStrategy,
                                                                  ThanhToanTienMatStrategy)
-from kho_ban_hang.services.ban_hang.xac_thuc_service import XacThucService
-from kho_ban_hang.services.kho.dang_ky import dang_ky_kho
+from kho_ban_hang.chung.xac_thuc import XacThucService
+from kho_ban_hang.module_kho.service import dang_ky_kho
 
 
 def mo_ket_noi(duong_dan: str) -> sqlite3.Connection:

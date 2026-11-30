@@ -254,7 +254,7 @@ Api.khoiTao({batBuoc:"NV_BAN_HANG"}).then(()=>{
         const tdHang = document.createElement("td");
         tdHang.style.textAlign = "center";
         const laVip = kh.hang === "VIP";
-        tdHang.innerHTML = `<span class="badge ${laVip ? "success" : ""}">${laVip ? "VIP ⭐ (Giảm 10%)" : "THƯỜNG"}</span>`;
+        tdHang.innerHTML = `<span class="badge ${laVip ? "success" : ""}">${laVip ? "VIP (Giảm 10%)" : "THƯỜNG"}</span>`;
 
         // Tổng chi tiêu
         const tdChiTieu = document.createElement("td");

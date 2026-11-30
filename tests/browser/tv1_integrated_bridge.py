@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 from kho_ban_hang.app import create_app
-from kho_ban_hang.config.cau_hinh import CauHinh
+from kho_ban_hang.chung.cau_hinh import CauHinh
 
 app = create_app(CauHinh(duong_dan_csdl=sys.argv[1], khoa_bi_mat="temporary-browser-test-secret"))
 result = app.test_cli_runner().invoke(args=[

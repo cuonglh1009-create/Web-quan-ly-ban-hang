@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 from kho_ban_hang.app import create_app
-from kho_ban_hang.config.cau_hinh import CauHinh
+from kho_ban_hang.chung.cau_hinh import CauHinh
 
 app = create_app(CauHinh(duong_dan_csdl=sys.argv[1], khoa_bi_mat="temporary-browser-test-secret"))
 result = app.test_cli_runner().invoke(args=[
@@ -13,7 +13,7 @@ result = app.test_cli_runner().invoke(args=[
 assert result.exit_code == 0, (result.output, repr(result.exception))
 
 from datetime import date
-from kho_ban_hang.repositories.giao_dich import ket_noi
+from kho_ban_hang.chung.csdl import ket_noi
 with ket_noi(sys.argv[1]) as db:
     today=date.today().isoformat()
     db.executemany("INSERT INTO lo_hang VALUES (?, 'SP02',?,NULL,NULL,2,100)",[(f"PAGE-LOT-{i:03}",today) for i in range(33)])

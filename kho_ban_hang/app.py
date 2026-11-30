@@ -9,19 +9,20 @@ import click
 from flask import Flask, jsonify, request
 from werkzeug.security import generate_password_hash
 
-from kho_ban_hang.config.cau_hinh import CauHinh
+from kho_ban_hang.chung.cau_hinh import CauHinh
 from kho_ban_hang.container import mo_ket_noi
-from kho_ban_hang.domain.enums_chung import VaiTro
-from kho_ban_hang.domain.errors import NghiepVuError
-from kho_ban_hang.domain.errors_ban_hang import XungDot
-from kho_ban_hang.domain.khach_hang import KhachThuong, KhachVIP
-from kho_ban_hang.domain.khuyen_mai import KhuyenMaiPhanTram, KhuyenMaiTienMat
-from kho_ban_hang.domain.nhan_vien import NhanVien
+from kho_ban_hang.chung.loi_va_enum import VaiTro
+from kho_ban_hang.chung.loi_va_enum import NghiepVuError
+from kho_ban_hang.chung.loi_va_enum import XungDot
+from kho_ban_hang.module_ban_hang.domain import KhachThuong, KhachVIP
+from kho_ban_hang.module_ban_hang.domain import KhuyenMaiPhanTram, KhuyenMaiTienMat
+from kho_ban_hang.chung.xac_thuc import NhanVien
 from kho_ban_hang.kho_gia import KhoGia, SanPhamGia, tao_san_pham_gia
-from kho_ban_hang.services.ban_hang.xac_thuc_service import BoDemThuDangNhap
-from kho_ban_hang.web import ban_hang_routes, xac_thuc_routes
-from kho_ban_hang.web.kho_routes import tao_kho_blueprint
-from kho_ban_hang.web.chung import container, doc_cookie, tra_loi
+from kho_ban_hang.chung.xac_thuc import BoDemThuDangNhap
+from kho_ban_hang.chung import xac_thuc as xac_thuc_routes
+from kho_ban_hang.module_ban_hang import routes as ban_hang_routes
+from kho_ban_hang.module_kho.routes import tao_kho_blueprint
+from kho_ban_hang.chung.xac_thuc import container, doc_cookie, tra_loi
 
 GOC = Path(__file__).parent
 SAN_PHAM_DEMO = [tao_san_pham_gia("SP001", "Bút bi", 5_000), tao_san_pham_gia("SP002", "Vở 96 trang", 12_000),
@@ -31,9 +32,9 @@ PHUONG_THUC_GHI = {"POST", "PUT", "PATCH", "DELETE"}
 
 
 def tao_schema(db: sqlite3.Connection) -> None:
-    db.executescript((GOC / "schema_ban_hang.sql").read_text(encoding="utf-8"))
-    db.executescript((GOC / "repositories" / "kho" / "schema_kho.sql").read_text(encoding="utf-8"))
-    from kho_ban_hang.repositories.migrations import nang_cap_chi_muc
+    db.executescript((GOC / "module_ban_hang" / "schema_ban_hang.sql").read_text(encoding="utf-8"))
+    db.executescript((GOC / "module_kho" / "schema_kho.sql").read_text(encoding="utf-8"))
+    from kho_ban_hang.chung.csdl import nang_cap_chi_muc
     nang_cap_chi_muc(db)
 
 
@@ -122,7 +123,7 @@ def create_app(cau_hinh: CauHinh | None = None, kho_gia=None, tra_cuu_gia=None, 
         """Sao lưu trước, chỉ bổ sung chỉ mục; không seed hay đổi dữ liệu nghiệp vụ."""
         from datetime import datetime, timezone
         from uuid import uuid4
-        from kho_ban_hang.repositories.migrations import nang_cap_chi_muc
+        from kho_ban_hang.chung.csdl import nang_cap_chi_muc
         source = Path(cau_hinh.duong_dan_csdl).resolve()
         if not source.is_file():
             raise click.ClickException("Không tìm thấy CSDL hiện tại.")
@@ -141,9 +142,9 @@ def create_app(cau_hinh: CauHinh | None = None, kho_gia=None, tra_cuu_gia=None, 
         """Nạp hai tài khoản (mật khẩu nhập lúc seed, chỉ lưu bản băm) và dữ liệu mẫu Bán hàng."""
         with closing(mo_ket_noi(cau_hinh.duong_dan_csdl)) as db:
             tao_schema(db)
-            from kho_ban_hang.repositories.ban_hang.khach_hang_repository import KhachHangRepository
-            from kho_ban_hang.repositories.ban_hang.khuyen_mai_repository import KhuyenMaiRepository
-            from kho_ban_hang.repositories.ban_hang.nhan_vien_repository import NhanVienRepository
+            from kho_ban_hang.module_ban_hang.repository import KhachHangRepository
+            from kho_ban_hang.module_ban_hang.repository import KhuyenMaiRepository
+            from kho_ban_hang.chung.xac_thuc import NhanVienRepository
             for mk in (mat_khau_kho, mat_khau_ban_hang):
                 if len(mk) < 8:
                     raise click.ClickException("Mật khẩu tối thiểu 8 ký tự.")
@@ -161,7 +162,7 @@ def create_app(cau_hinh: CauHinh | None = None, kho_gia=None, tra_cuu_gia=None, 
             km.luu(KhuyenMaiPhanTram("GIAM10", "Giảm 10%", *chung, 100_000,
                                      phan_tram_giam=Decimal("10"), giam_toi_da=50_000))
             km.luu(KhuyenMaiTienMat("GIAM20K", "Giảm 20.000đ", *chung, 50_000, so_tien_giam=20_000))
-            db.executescript((GOC / "repositories" / "kho" / "du_lieu_mau_kho.sql").read_text(encoding="utf-8"))
+            db.executescript((GOC / "module_kho" / "du_lieu_mau_kho.sql").read_text(encoding="utf-8"))
         click.echo("Đã seed: nv_kho, nv_ban_hang, KH001-KH003, GIAM10, GIAM20K, dữ liệu mẫu Kho (SP01-SP04).")
 
     return app

@@ -6,15 +6,15 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from kho_ban_hang.app import create_app
-from kho_ban_hang.config.cau_hinh import CauHinh
-from kho_ban_hang.domain.errors import DuLieuKhongHopLeError
-from kho_ban_hang.domain.enums_kho import LoaiSanPham
-from kho_ban_hang.domain.san_pham_factory import (
+from kho_ban_hang.chung.cau_hinh import CauHinh
+from kho_ban_hang.chung.loi_va_enum import DuLieuKhongHopLeError
+from kho_ban_hang.chung.loi_va_enum import LoaiSanPham
+from kho_ban_hang.module_kho.domain import (
     SanPhamFactory, HangDienTuFactory, HangThucPhamFactory,
 )
-from kho_ban_hang.repositories.kho.danh_muc_repository import DanhMucRepository
-from kho_ban_hang.repositories.kho.san_pham_repository import SanPhamRepository
-from kho_ban_hang.repositories.giao_dich import ket_noi
+from kho_ban_hang.module_kho.repository import DanhMucRepository
+from kho_ban_hang.module_kho.repository import SanPhamRepository
+from kho_ban_hang.chung.csdl import ket_noi
 
 
 class KiemThuNangCapOOP(unittest.TestCase):
@@ -61,9 +61,9 @@ class KiemThuNangCapOOP(unittest.TestCase):
             self.assertEqual(dien_tu.gia_niem_yet, 123456)
 
     def test_phieu_mien_chi_cho_chuyen_trang_thai_qua_phuong_thuc(self):
-        from kho_ban_hang.repositories.ban_hang.nhan_vien_repository import NhanVienRepository
-        from kho_ban_hang.services.kho.dang_ky import dang_ky_kho
-        from kho_ban_hang.contracts.kho_dto import DongNhapDTO, PhieuNhapDTO
+        from kho_ban_hang.chung.xac_thuc import NhanVienRepository
+        from kho_ban_hang.module_kho.service import dang_ky_kho
+        from kho_ban_hang.module_kho.contracts import DongNhapDTO, PhieuNhapDTO
         with closing(ket_noi(self.database)) as conn:
             nv_repo = NhanVienRepository(conn)
             parts = dang_ky_kho(conn, CauHinh(self.database), nv_repo.tim_theo_ma)
@@ -171,9 +171,9 @@ class KiemThuNangCapOOP(unittest.TestCase):
         # 11. Kiểm tra liên kết dữ liệu với NV_KHO: khi Kho cập nhật, Bán hàng cũng cập nhật ngay
         csrf_kho = self.client.get("/api/xac-thuc/phien").json["du_lieu"]["csrf_token"]
         with closing(ket_noi(self.database)) as conn:
-            from kho_ban_hang.repositories.ban_hang.nhan_vien_repository import NhanVienRepository
-            from kho_ban_hang.services.kho.dang_ky import dang_ky_kho
-            from kho_ban_hang.contracts.kho_dto import DongNhapDTO, PhieuNhapDTO
+            from kho_ban_hang.chung.xac_thuc import NhanVienRepository
+            from kho_ban_hang.module_kho.service import dang_ky_kho
+            from kho_ban_hang.module_kho.contracts import DongNhapDTO, PhieuNhapDTO
             parts = dang_ky_kho(conn, CauHinh(self.database), NhanVienRepository(conn).tim_theo_ma)
             phieu = parts.nhap_kho.lap_phieu(
                 PhieuNhapDTO("NCC01", date.today(), [DongNhapDTO("SP02", "LO-SYNC-TEST", 10, 150_000)]),

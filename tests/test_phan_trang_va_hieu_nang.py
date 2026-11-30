@@ -7,12 +7,12 @@ from dataclasses import FrozenInstanceError
 from unittest.mock import patch
 
 from kho_ban_hang.app import create_app
-from kho_ban_hang.config.cau_hinh import CauHinh
-from kho_ban_hang.repositories.giao_dich import ket_noi
-from kho_ban_hang.services.kho.dang_ky import dang_ky_kho
-from kho_ban_hang.contracts.kho_dto import BoLocLoDTO
+from kho_ban_hang.chung.cau_hinh import CauHinh
+from kho_ban_hang.chung.csdl import ket_noi
+from kho_ban_hang.module_kho.service import dang_ky_kho
+from kho_ban_hang.module_kho.contracts import BoLocLoDTO
 from kho_ban_hang.container import Container
-from kho_ban_hang.services.ban_hang.xac_thuc_service import BoDemThuDangNhap
+from kho_ban_hang.chung.xac_thuc import BoDemThuDangNhap
 
 
 class PhanTrangVaHieuNangTest(unittest.TestCase):
@@ -113,8 +113,8 @@ class PhanTrangVaHieuNangTest(unittest.TestCase):
         self.assertLessEqual(sum(q.lstrip().upper().startswith("SELECT") for q in queries),4)
 
     def test_dong_goi_don_va_gop_dong_giu_gia_chot(self):
-        from kho_ban_hang.domain.don_hang import DonHang
-        from kho_ban_hang.domain.enums_chung import TrangThaiDonHang
+        from kho_ban_hang.module_ban_hang.domain import DonHang
+        from kho_ban_hang.chung.loi_va_enum import TrangThaiDonHang
         c=Container(self.cfg,BoDemThuDangNhap(5,900));self.addCleanup(c.dong)
         sp=c.tra_cuu_san_pham.tim_theo_ma("SP02")
         order=DonHang("MODEL",date.today(),TrangThaiDonHang.NHAP,c.nhan_vien_repo.tim_theo_ma("NV002"))
@@ -126,7 +126,7 @@ class PhanTrangVaHieuNangTest(unittest.TestCase):
         with self.assertRaises(FrozenInstanceError):order.chi_tiet[0].so_luong=0
 
     def test_nang_cap_csdl_co_backup_va_lap_an_toan(self):
-        from kho_ban_hang.repositories.migrations import CHI_MUC
+        from kho_ban_hang.chung.csdl import CHI_MUC
         self.db.execute("DROP TABLE kbh_migrations")
         for sql in CHI_MUC:self.db.execute("DROP INDEX "+sql.split("EXISTS ")[1].split(" ON ")[0])
         before=self.db.execute("SELECT COUNT(*) FROM san_pham").fetchone()[0]

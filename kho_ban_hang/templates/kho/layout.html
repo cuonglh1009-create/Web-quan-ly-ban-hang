@@ -18,7 +18,7 @@
     <a class="brand" href="{{ url_for('kho.index') }}"><span>Quản lý bán hàng<small>Quản lý hoạt động cửa hàng</small></span></a>
     <div class="nav-caption">QUẢN LÝ KHO</div>
     <nav aria-label="Phân hệ Kho">
-      {% for endpoint, label, icon in [('kho.index','Tổng quan','◫'),('kho.danh_sach_phieu','Phiếu nhập','▤'),('kho.lo_hang','Lô hàng','▦'),('kho.san_pham','Sản phẩm','▧'),('kho.canh_bao','Cảnh báo','◇')] %}
+      {% for endpoint, label in [('kho.index','Tổng quan'),('kho.danh_sach_phieu','Phiếu nhập'),('kho.lo_hang','Lô hàng'),('kho.san_pham','Sản phẩm'),('kho.canh_bao','Cảnh báo')] %}
       {% set selected = request.endpoint == endpoint or (endpoint == 'kho.danh_sach_phieu' and request.endpoint in ('kho.phieu_nhap_moi','kho.phieu_nhap_chi_tiet')) %}
       <a href="{{ url_for(endpoint) }}"{% if selected %} aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}

@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from kho_ban_hang.app import create_app
-from kho_ban_hang.config.cau_hinh import CauHinh
+from kho_ban_hang.chung.cau_hinh import CauHinh
 
 
 class DuLieuGiaoDienTest(unittest.TestCase):

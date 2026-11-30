@@ -5,11 +5,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from kho_ban_hang.app import create_app
-from kho_ban_hang.config.cau_hinh import CauHinh
-from kho_ban_hang.contracts.kho_contract import ChiTietDatHangDTO
-from kho_ban_hang.contracts.kho_dto import BoLocLoDTO
-from kho_ban_hang.repositories.giao_dich import ket_noi, GiaoDich
-from kho_ban_hang.services.kho.dang_ky import dang_ky_kho
+from kho_ban_hang.chung.cau_hinh import CauHinh
+from kho_ban_hang.module_kho.contracts import ChiTietDatHangDTO
+from kho_ban_hang.module_kho.contracts import BoLocLoDTO
+from kho_ban_hang.chung.csdl import ket_noi, GiaoDich
+from kho_ban_hang.module_kho.service import dang_ky_kho
 
 
 class ToiUuKhoTest(unittest.TestCase):
@@ -84,8 +84,8 @@ class ToiUuKhoTest(unittest.TestCase):
         self.assertEqual(self.kho.lay_so_luong_kha_dung("SP02"), before - 1)
 
     def test_phieu_nhieu_dong_doc_san_pham_theo_luot(self):
-        from kho_ban_hang.repositories.ban_hang.nhan_vien_repository import NhanVienRepository
-        from kho_ban_hang.contracts.kho_dto import PhieuNhapDTO, DongNhapDTO
+        from kho_ban_hang.chung.xac_thuc import NhanVienRepository
+        from kho_ban_hang.module_kho.contracts import PhieuNhapDTO, DongNhapDTO
         nv = NhanVienRepository(self.conn).tim_theo_ma
         nhap = dang_ky_kho(self.conn, self.cfg, nv).nhap_kho
         phieu = nhap.lap_phieu(PhieuNhapDTO("NCC01", date.today(), [
@@ -102,9 +102,9 @@ class ToiUuKhoTest(unittest.TestCase):
 
     def test_dong_phieu_khong_duoc_mau_thuan_voi_lo(self):
         from dataclasses import replace
-        from kho_ban_hang.domain.lo_hang import LoHang
-        from kho_ban_hang.domain.phieu_nhap import ChiTietPhieuNhap
-        from kho_ban_hang.domain.errors import DuLieuKhongHopLeError
+        from kho_ban_hang.module_kho.domain import LoHang
+        from kho_ban_hang.module_kho.domain import ChiTietPhieuNhap
+        from kho_ban_hang.chung.loi_va_enum import DuLieuKhongHopLeError
         sp = self.kho.san_pham_repo.tim_theo_ma("SP02")
         khac = self.kho.san_pham_repo.tim_theo_ma("SP03")
         lo = LoHang("TEST-ENTITY", sp, date.today(), None, None, 2, 100)
@@ -122,7 +122,7 @@ class ToiUuKhoTest(unittest.TestCase):
     def test_hai_don_dong_thoi_khong_giu_vuot_ton(self):
         from concurrent.futures import ThreadPoolExecutor
         from threading import Barrier
-        from kho_ban_hang.domain.errors_kho import KhongDuTonKhoError
+        from kho_ban_hang.chung.loi_va_enum import KhongDuTonKhoError
         today = date.today().isoformat()
         self.conn.execute("UPDATE lo_hang SET so_luong_con_lai=0 WHERE ma_sp='SP02'")
         self.conn.execute("INSERT INTO lo_hang VALUES ('CONCURRENT','SP02',?,NULL,NULL,2,100)", (today,))
@@ -151,7 +151,7 @@ class ToiUuKhoTest(unittest.TestCase):
 
     def test_doc_ton_ban_hang_khong_truy_van_tung_san_pham(self):
         from kho_ban_hang.container import Container
-        from kho_ban_hang.services.ban_hang.xac_thuc_service import BoDemThuDangNhap
+        from kho_ban_hang.chung.xac_thuc import BoDemThuDangNhap
         self.conn.executemany(
             """INSERT INTO san_pham
                SELECT ?,ten_sp,gia_niem_yet,don_vi_tinh,trang_thai,ma_dm,loai,thuoc_tinh
@@ -175,8 +175,8 @@ class ToiUuKhoTest(unittest.TestCase):
 
     def test_nha_cung_cap_chi_lay_tu_phieu_xac_nhan(self):
         from kho_ban_hang.container import Container
-        from kho_ban_hang.services.ban_hang.xac_thuc_service import BoDemThuDangNhap
-        from kho_ban_hang.contracts.kho_dto import PhieuNhapDTO, DongNhapDTO
+        from kho_ban_hang.chung.xac_thuc import BoDemThuDangNhap
+        from kho_ban_hang.module_kho.contracts import PhieuNhapDTO, DongNhapDTO
         container = Container(self.cfg, BoDemThuDangNhap(5, 900))
         self.addCleanup(container.dong)
         service = container.ban_hang

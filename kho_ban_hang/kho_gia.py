@@ -1,10 +1,10 @@
-from kho_ban_hang.contracts.kho_contract import ChiTietDatHangDTO, IKho
-from kho_ban_hang.contracts.san_pham_contract import ITraCuuSanPham
-from kho_ban_hang.domain.danh_muc import DanhMuc
-from kho_ban_hang.domain.enums_kho import TrangThaiDanhMuc, TrangThaiSanPham
-from kho_ban_hang.domain.errors import KhongTimThayError
-from kho_ban_hang.domain.errors_kho import KhongDuTonKhoError
-from kho_ban_hang.domain.san_pham import HangThoiTrang, SanPham
+from kho_ban_hang.module_kho.contracts import ChiTietDatHangDTO, IKho
+from kho_ban_hang.module_kho.contracts import ITraCuuSanPham
+from kho_ban_hang.module_kho.domain import DanhMuc
+from kho_ban_hang.chung.loi_va_enum import TrangThaiDanhMuc, TrangThaiSanPham
+from kho_ban_hang.chung.loi_va_enum import KhongTimThayError
+from kho_ban_hang.chung.loi_va_enum import KhongDuTonKhoError
+from kho_ban_hang.module_kho.domain import HangThoiTrang, SanPham
 
 _DANH_MUC_GIA = DanhMuc("DMGIA", "Danh mục giả", "", TrangThaiDanhMuc.HOAT_DONG)
 
