@@ -3,8 +3,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const error = document.getElementById("loi");
   const submit = form.querySelector(".submit");
   const retry = document.getElementById("thu-lai");
+  const passwordInput = document.getElementById("mat-khau");
+  const passwordToggle = document.getElementById("hien-mat-khau");
   let ready = false;
   let busy = false;
+
+  if (passwordToggle && passwordInput) {
+    passwordToggle.addEventListener("click", () => {
+      const show = passwordInput.type === "password";
+      passwordInput.type = show ? "text" : "password";
+      passwordToggle.textContent = show ? "Ẩn" : "Hiện";
+      passwordToggle.setAttribute("aria-label", show ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+    });
+  }
 
   function showError(text) {
     error.textContent = text;
@@ -41,6 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const result = await Api.post("/api/xac-thuc/dang-nhap", {
         ten_dang_nhap: form.elements.ten_dang_nhap.value.trim(),
+        mat_khau: form.elements.mat_khau.value,
       });
       location.assign(result.trang_chu);
     } catch (e) {

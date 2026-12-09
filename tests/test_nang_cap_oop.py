@@ -188,11 +188,12 @@ class KiemThuNangCapOOP(unittest.TestCase):
         self.assertTrue(sp02_moi["so_kha_dung"] >= 10)
         self.assertEqual(sp02_moi["nha_cung_cap"], "Nhà cung cấp An Phú")
 
-    def test_dang_nhap_chi_can_ten_va_lap_phieu_tu_dong_gan(self):
-        # 1. Đăng nhập chỉ cần tên đăng nhập
+    def test_dang_nhap_va_lap_phieu_tu_dong_gan(self):
+        # 1. Đăng nhập với tên đăng nhập và mật khẩu
         csrf = self.client.get("/api/xac-thuc/phien").json["du_lieu"]["csrf_token"]
         login_res = self.client.post("/api/xac-thuc/dang-nhap", json={
             "ten_dang_nhap": "nv_kho",
+            "mat_khau": "test-only-pass",
         }, headers={"X-CSRF-Token": csrf})
         self.assertEqual(login_res.status_code, 200)
         self.assertEqual(login_res.json["du_lieu"]["nguoi_dung"]["vai_tro"], "NV_KHO")
